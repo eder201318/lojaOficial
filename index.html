@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>JOY STORE | Official Store</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* --- VARIÁVEIS --- */
+        :root {
+            --accent-color: #000;
+            --white: #ffffff;
+            --gray-light: #f4f4f4;
+            --text-main: #1a1a1a;
+            --sidebar-width: 280px;
+            --cart-width: 380px;
+            --success-color: #25D366;
+            --error-color: #ff4d4d;
+            --border-radius: 6px;
+            --site-max-width: 1250px;
+        }
+
+        /* --- RESET GLOBAL --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        
+        html, body { height: 100%; width: 100%; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--white);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            line-height: 1.4;
+            font-size: 15px;
+        }
+
+        /* --- ANIMAÇÕES --- */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+        .error-shake { animation: shake 0.3s ease-in-out 2; border: 1.5px solid var(--error-color) !important; }
+
+        /* --- CABEÇALHO --- */
+        header {
+            background: #fff;
+            padding-top: 15px;
+            border-bottom: 1px solid #eee;
+            position: sticky;
+            top: 0;
+            z-index: 1001;
+            width: 100%;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            max-width: 100%;
+            padding: 0 40px 10px;
+            min-height: 50px;
+        }
+
+        .menu-trigger {
+            display: none; 
+            position: absolute;
+            left: 30px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            flex-direction: column;
+            gap: 5px;
+            z-index: 1020;
+        }
+        .menu-trigger span { display: block; width: 24px; height: 2px; background: #000; }
+
+        header h1 {
+            font-size: 1.8rem;
+            letter-spacing: 10px;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .cart-trigger {
+            position: absolute;
+            right: 30px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+            z-index: 1020;
+        }
+        .cart-icon-svg { width: 28px; height: 28px; fill: none; stroke: #000; stroke-width: 1.5; }
+        .cart-badge {
+            position: absolute; top: -2px; right: -2px;
+            background: red; color: #fff; font-size: 0.6rem;
+            width: 18px; height: 18px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-weight: 900;
+        }
+
+        .nav-bar {
+            display: flex;
+            justify-content: center;
+            padding: 10px 30px 15px;
+        }
+        .nav-links-center { display: flex; gap: 40px; }
+        .nav-link-item {
+            text-decoration: none; color: #000; font-size: 0.8rem;
+            font-weight: 800; text-transform: uppercase; padding-bottom: 5px;
+            border-bottom: 3px solid transparent; transition: 0.2s;
+        }
+        .nav-link-item.active { border-bottom-color: #000; }
+
+        /* --- CONTENTOR PRINCIPAL --- */
+        main { flex: 1; width: 100%; position: relative; z-index: 1; }
+
+        /* --- HOME --- */
+        .home-carousel { width: 100%; height: 80vh; position: relative; overflow: hidden; background: #000; }
+        .carousel-track { display: flex; height: 100%; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); will-change: transform; }
+        .carousel-slide { min-width: 100%; height: 100%; }
+        .carousel-slide img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.9; }
+
+        /* --- VITRINE CENTRALIZADA --- */
+        #category-view { display: none; padding: 50px 0; max-width: var(--site-max-width); margin: 0 auto; }
+        .category-header { width: 100%; text-align: center; margin-bottom: 50px; }
+        .category-header h2 { 
+            font-size: 1.4rem; font-weight: 900; text-transform: uppercase; letter-spacing: 4px;
+            display: inline-block; border-bottom: 4px solid #000; padding: 0 15px 8px;
+        }
+
+        .product-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; padding: 0 30px; }
+        .product-card-vitrine { display: flex; flex-direction: column; cursor: pointer; }
+        .vitrine-img-box { aspect-ratio: 2/3; background: #f9f9f9; overflow: hidden; border-radius: 4px; }
+        .vitrine-img-box img { width: 100%; height: 100%; object-fit: cover; }
+        .vitrine-info { padding: 15px 0; }
+        .vitrine-name { font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: #333; margin-bottom: 8px; height: 2.8em; overflow: hidden; }
+        .vitrine-price { font-size: 1.1rem; font-weight: 900; color: #000; }
+
+        /* --- DETALHES --- */
+        #product-detail-view { display: none; padding: 40px 30px; max-width: 1200px; margin: 0 auto; }
+        .breadcrumb { font-size: 0.75rem; color: #999; margin-bottom: 30px; text-transform: uppercase; cursor: pointer; font-weight: 700; }
+        .detail-layout { display: flex; flex-direction: row; gap: 60px; align-items: flex-start; }
+        
+        .detail-left { flex: 1.1; max-width: 500px; position: relative; }
+        .detail-main-img-container { 
+            width: 100%; 
+            max-height: 70vh; 
+            aspect-ratio: 2/3.2; 
+            background: #f9f9f9; 
+            border-radius: 12px; 
+            overflow: hidden; 
+            position: relative;
+            touch-action: pan-y;
+            user-select: none;
+        }
+        .detail-carousel-track { display: flex; height: 100%; transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); will-change: transform; }
+        .detail-carousel-track img { min-width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; flex-shrink: 0; }
+        
+        .pagination-dots {
+            position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 8px; z-index: 10;
+        }
+        .dot { width: 8px; height: 8px; background: #ccc; border-radius: 50%; cursor: pointer; transition: 0.3s; }
+        .dot.active { background: #000; width: 20px; border-radius: 10px; }
+
+        .detail-right { flex: 0.9; display: flex; flex-direction: column; }
+        .detail-title { font-size: 1.6rem; font-weight: 900; text-transform: uppercase; margin-bottom: 15px; }
+        .detail-price { font-size: 2.2rem; font-weight: 900; margin-bottom: 35px; border-top: 2px solid #eee; padding-top: 20px; }
+        .option-label { font-size: 0.85rem; font-weight: 800; text-transform: uppercase; margin-bottom: 12px; display: block; }
+        .size-grid, .color-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 35px; padding: 5px; border: 1.5px solid transparent; border-radius: 4px; }
+        .size-btn { border: 2px solid #ddd; padding: 12px; min-width: 60px; text-align: center; cursor: pointer; font-weight: 800; border-radius: 4px; font-size: 1rem; transition: 0.2s; }
+        .size-btn.active { background: #000; color: #fff; border-color: #000; }
+        .color-circle { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #ddd; cursor: pointer; }
+        .color-circle.active { border: 2.5px solid #000; outline: 1.5px solid #000; outline-offset: 4px; }
+
+        .btn-add-cart-large { 
+            background: #000; 
+            color: #fff; 
+            border: none; 
+            padding: 22px; 
+            width: 100%; 
+            max-width: 320px; 
+            margin: 10px 0 0; 
+            font-weight: 900; 
+            text-transform: uppercase; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-size: 1rem; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 12px; 
+            transition: transform 0.2s;
+        }
+        .btn-add-cart-large:active { transform: scale(0.97); }
+
+        /* --- RODAPÉ --- */
+        footer { background: #000; color: #fff; padding: 80px 30px 50px; margin-top: 0; width: 100%; }
+        .footer-content { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; }
+        .footer-section h4 { text-transform: uppercase; letter-spacing: 2px; font-size: 0.85rem; margin-bottom: 25px; font-weight: 900; }
+        .footer-section p, .footer-links li { font-size: 0.85rem; line-height: 1.8; color: #bbb; }
+        .footer-links li { margin-bottom: 12px; cursor: pointer; }
+        .footer-bottom { max-width: 1200px; margin: 60px auto 0; padding-top: 30px; border-top: 1px solid #222; text-align: center; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; opacity: 0.5; }
+
+        /* --- CARRINHO --- */
+        #cart-drawer { 
+            position: fixed; top: 0; right: -100%; width: 100%; max-width: var(--cart-width); 
+            height: 100dvh; background: #fff; z-index: 2000; 
+            display: flex; flex-direction: column; transition: 0.4s; box-shadow: -10px 0 30px rgba(0,0,0,0.1); 
+        }
+        #cart-drawer.open { right: 0; }
+        .cart-header { padding: 25px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+        
+        .cart-items { flex: 1; overflow-y: auto; padding: 20px; }
+        .cart-item { display: flex; gap: 15px; margin-bottom: 20px; border-bottom: 1px solid #f9f9f9; padding-bottom: 15px; align-items: center; }
+        .cart-item img { width: 70px; height: 95px; object-fit: cover; border-radius: 4px; }
+        
+        .qty-controls { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+        .qty-btn { background: #f0f0f0; border: none; width: 26px; height: 26px; border-radius: 4px; cursor: pointer; font-weight: 900; font-size: 1rem; display: flex; align-items: center; justify-content: center; }
+        .qty-val { font-size: 0.9rem; font-weight: 700; min-width: 20px; text-align: center; }
+
+        .cart-footer { 
+            flex-shrink: 0; padding: 25px 20px; border-top: 1px solid #eee; background: #fff;
+            padding-bottom: calc(40px + env(safe-area-inset-bottom)); 
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.03);
+        }
+        .btn-checkout { background: var(--success-color); color: #fff; border: none; width: 100%; padding: 20px; font-weight: 900; text-transform: uppercase; cursor: pointer; border-radius: 4px; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; gap: 10px; }
+
+        /* --- MODAL CONFIRMAÇÃO --- */
+        #confirm-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 5000; display: none;
+            align-items: center; justify-content: center;
+        }
+        .confirm-box {
+            background: #fff; padding: 30px; border-radius: 12px; max-width: 380px; width: 90%;
+            text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            animation: modalPop 0.3s ease-out;
+        }
+        @keyframes modalPop { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        .confirm-btns { display: flex; flex-direction: column; gap: 10px; }
+        .btn-confirm-go { background: #000; color: #fff; border: none; padding: 16px; border-radius: 6px; font-weight: 800; cursor: pointer; text-transform: uppercase; }
+        .btn-confirm-stay { background: #f4f4f4; color: #000; border: none; padding: 16px; border-radius: 6px; font-weight: 700; cursor: pointer; text-transform: uppercase; font-size: 0.85rem; }
+
+        /* --- GAVETAS --- */
+        nav#sidebar { position: fixed; top: 0; left: -100%; width: var(--sidebar-width); height: 100vh; background: #fff; z-index: 2000; display: flex; flex-direction: column; padding: 40px 25px; transition: 0.4s; }
+        nav#sidebar.open { left: 0; }
+        .sidebar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; border-bottom: 1px solid #eee; padding-bottom: 20px; }
+        .close-sidebar-btn { background: #f0f0f0; border: 1px solid #ddd; border-radius: 4px; padding: 10px 15px; cursor: pointer; font-size: 1.1rem; font-weight: 900; }
+        .sidebar-link { text-decoration: none; color: #000; font-size: 1rem; font-weight: 700; text-transform: uppercase; padding: 15px; margin-bottom: 8px; border-radius: 4px; display: block; }
+
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1500; display: none; opacity: 1; transition: 0.3s; }
+        .overlay.active { display: block; }
+
+        #toast { position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%); background: #000; color: #fff; padding: 15px 30px; border-radius: 50px; z-index: 9999; font-size: 0.9rem; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,0.3); transition: bottom 0.4s ease; }
+        #toast.visible { bottom: 30px; }
+
+        /* --- AJUSTES MOBILE --- */
+        @media (max-width: 767px) {
+            footer { display: none !important; }
+            .home-carousel { height: calc(100dvh - 70px); }
+            .menu-trigger { display: flex; left: 20px; }
+            .nav-bar { display: none; }
+            header h1 { font-size: 1.4rem; letter-spacing: 6px; }
+            .header-top { padding: 0 20px 5px; min-height: 50px; }
+            .cart-trigger { right: 20px; }
+            
+            .product-grid { grid-template-columns: repeat(2, 1fr); gap: 15px; padding: 0 15px; }
+
+            #product-detail-view { padding: 15px; }
+            .detail-layout { flex-direction: column; gap: 15px; }
+            .detail-left { max-width: 100%; }
+            .detail-main-img-container { aspect-ratio: 1/1.1; border-radius: 4px; max-height: none; }
+            
+            .detail-title { font-size: 1.15rem; margin-bottom: 5px; }
+            .detail-price { font-size: 1.5rem; margin-bottom: 20px; padding-top: 10px; border-top-width: 1px; }
+            
+            .option-label { font-size: 0.65rem; margin-bottom: 8px; }
+            .size-grid, .color-grid { gap: 6px; margin-bottom: 15px; }
+            .size-btn { padding: 10px; min-width: 45px; font-size: 0.85rem; border-width: 1.5px; }
+            .color-circle { width: 30px; height: 30px; border-width: 1.5px; }
+            
+            .btn-add-cart-large { 
+                padding: 18px; 
+                font-size: 0.95rem; 
+                border-radius: 4px; 
+                max-width: 90%; 
+                margin: 30px auto 0;
+                align-self: center;
+            }
+        }
+
+        #image-viewer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 4000; display: none; align-items: center; justify-content: center; }
+        #image-viewer img { max-width: 90%; max-height: 90%; object-fit: contain; }
+    </style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="window.closeAllMenus()"></div>
+
+<!-- MODAL DE CONFIRMAÇÃO -->
+<div id="confirm-modal">
+    <div class="confirm-box">
+        <h4 style="font-weight:900; margin-bottom:10px;">ITEM ADICIONADO!</h4>
+        <p style="margin-bottom:20px; font-size:0.9rem; color:#666;">O que deseja fazer agora?</p>
+        <div class="confirm-btns">
+            <button class="btn-confirm-go" onclick="window.confirmGoToCart()">Ir para o Carrinho</button>
+            <button class="btn-confirm-stay" onclick="window.closeConfirmModal()">Continuar Comprando</button>
+        </div>
+    </div>
+</div>
+
+<div id="image-viewer" onclick="this.style.display='none'"><img id="full-image" src=""></div>
+
+<header>
+    <div class="header-top">
+        <button class="menu-trigger" onclick="window.openSidebar()">
+            <span></span><span></span><span></span>
+        </button>
+        <h1 onclick="window.goToHome()">JOY STORE</h1>
+        <button class="cart-trigger" onclick="window.toggleCart()">
+            <svg class="cart-icon-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M1 1H4L6.68 14.39C6.80409 15.0113 7.15175 15.5658 7.66239 15.9575C8.17303 16.3491 8.81079 16.5524 9.46 16.53H18.91C19.5592 16.5524 20.197 16.3491 20.7076 15.9575C21.2183 15.5658 21.5659 15.0113 21.69 14.39L23 6H6" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="9" cy="21" r="1.5" stroke="none" fill="currentColor"/>
+                <circle cx="19" cy="21" r="1.5" stroke="none" fill="currentColor"/>
+            </svg>
+            <span class="cart-badge" id="cart-badge">0</span>
+        </button>
+    </div>
+    <div class="nav-bar">
+        <nav class="nav-links-center">
+            <div class="nav-link-item active" id="link-home" onclick="window.goToHome()">HOME</div>
+            <div class="nav-link-item" id="link-fitness" onclick="window.showCategory('fitness')">FITNESS</div>
+            <div class="nav-link-item" id="link-casual" onclick="window.showCategory('casual')">MODA ÍNTIMA</div>
+        </nav>
+    </div>
+</header>
+
+<nav id="sidebar">
+    <div class="sidebar-header">
+        <span style="font-weight:900; letter-spacing: 1px; font-size: 1.1rem;">NAVEGAÇÃO</span>
+        <button class="close-sidebar-btn" onclick="window.closeAllMenus()">✕</button>
+    </div>
+    <div class="sidebar-link active" onclick="window.goToHome()">Início</div>
+    <div class="sidebar-link" onclick="window.showCategory('fitness')">Fitness</div>
+    <div class="sidebar-link" onclick="window.showCategory('casual')">Moda Íntima</div>
+</nav>
+
+<aside id="cart-drawer">
+    <div class="cart-header"><h3 style="font-size:1.1rem; font-weight:900;">CARRINHO</h3><button class="icon-btn" onclick="window.toggleCart()" style="background:none; border:none; font-size:1.8rem; cursor:pointer;">✕</button></div>
+    <div class="cart-items" id="cart-items-container">
+        <!-- O conteúdo será preenchido via JS -->
+    </div>
+    <div class="cart-footer">
+        <div style="display:flex; justify-content:space-between; margin-bottom:20px; font-weight:900; font-size: 1.3rem;"><span>TOTAL:</span><span id="cart-total-value">R$ 0,00</span></div>
+        <button class="btn-checkout" onclick="window.checkoutWhatsApp()">Finalizar via WhatsApp</button>
+    </div>
+</aside>
+
+<main>
+    <div id="home-view">
+        <div class="home-carousel">
+            <div class="carousel-track" id="mainCarousel">
+                <div class="carousel-slide"><img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=1600"></div>
+                <div class="carousel-slide"><img src="https://images.unsplash.com/photo-1518310383802-640c2de311b2?w=1600"></div>
+                <div class="carousel-slide"><img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=1600"></div>
+            </div>
+        </div>
+    </div>
+    <div id="category-view">
+        <div class="category-header"><h2 id="cat-title-display"></h2></div>
+        <div class="product-grid" id="category-grid"></div>
+    </div>
+    <div id="product-detail-view"></div>
+</main>
+
+<footer>
+    <div class="footer-content">
+        <div class="footer-section"><h4>JOY STORE</h4><p>Sua loja oficial de moda fitness e casual. Qualidade, estilo e performance em cada peça única.</p></div>
+        <div class="footer-section"><h4>NAVEGAÇÃO</h4><ul class="footer-links"><li onclick="window.goToHome()">Início</li><li onclick="window.showCategory('fitness')">Moda Fitness</li><li onclick="window.showCategory('casual')">Moda Íntima</li></ul></div>
+        <div class="footer-section"><h4>AJUDA</h4><ul class="footer-links"><li>Trocas</li><li>Tamanhos</li></ul></div>
+        <div class="footer-section"><h4>CONTACTO</h4><ul class="footer-links"><li>(91) 99999-9999</li><li>contato@joystore.com.br</li></ul></div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 JOY STORE. TODOS OS DIREITOS RESERVADOS.</p></div>
+</footer>
+
+<div id="toast">Feedback</div>
+
+<script>
+    // --- ESTADO INICIAL ---
+    const savedCart = localStorage.getItem('joy_store_cart');
+    window.cart = savedCart ? JSON.parse(savedCart) : [];
+    
+    let activeProduct = null;
+    let activeVariation = null;
+    let selectedSize = null;
+    let selectedColor = null;
+    let currentTotalPrice = 0;
+    let toastTimeout = null;
+    
+    // Controlo de Carrosséis
+    let currentImgIndex = 0; // Detalhes
+    let homeSlideIndex = 0;  // Home
+    let autoPlayInterval = null;
+
+    // --- FUNÇÕES DE NAVEGAÇÃO ---
+    window.openSidebar = function() { document.getElementById('sidebar').classList.add('open'); document.getElementById('overlay').classList.add('active'); };
+    window.closeAllMenus = function() { 
+        document.getElementById('sidebar').classList.remove('open'); 
+        document.getElementById('cart-drawer').classList.remove('open'); 
+        document.getElementById('overlay').classList.remove('active'); 
+        window.closeConfirmModal();
+    };
+    window.toggleCart = function() { document.getElementById('cart-drawer').classList.toggle('open'); document.getElementById('overlay').classList.toggle('active'); };
+    
+    window.goToHome = function(push = true) { 
+        window.closeAllMenus(); 
+        hideAllViews(); 
+        document.getElementById('home-view').style.display = 'block'; 
+        updateNavLinks('home'); 
+        if (push) window.location.hash = 'home'; 
+        window.scrollTo(0,0); 
+        startHomeAutoPlay();
+    };
+
+    window.showCategory = function(cat, push = true) { 
+        stopHomeAutoPlay();
+        window.closeAllMenus(); 
+        hideAllViews(); 
+        document.getElementById('category-view').style.display = 'block'; 
+        document.getElementById('cat-title-display').innerText = cat === 'casual' ? 'Moda Íntima' : cat.toUpperCase(); 
+        updateNavLinks(cat); 
+        renderCategoryGrid(cat); 
+        if (push) window.location.hash = 'category-' + cat; 
+        window.scrollTo(0,0); 
+    };
+    
+    window.openDetail = function(id, push = true) { 
+        stopHomeAutoPlay();
+        window.closeAllMenus(); 
+        activeProduct = products.find(p => p.id === id); 
+        if(!activeProduct) return window.goToHome(); 
+        selectedSize = null; 
+        selectedColor = null; 
+        currentImgIndex = 0; 
+        hideAllViews(); 
+        const detailView = document.getElementById('product-detail-view'); 
+        detailView.style.display = 'block'; 
+        if (push) window.location.hash = 'product-' + id; 
+        window.scrollTo(0,0); 
+        renderDetailView(); 
+        
+        setTimeout(initTouchEvents, 100);
+    };
+
+    window.setSize = function(size, el) { selectedSize = size; document.getElementById('size-container')?.classList.remove('error-shake'); el.parentElement.querySelectorAll('.size-btn').forEach(btn => btn.classList.remove('active')); el.classList.add('active'); };
+    window.zoom = function(src) { document.getElementById('full-image').src = src; document.getElementById('image-viewer').style.display = 'flex'; };
+    window.closeConfirmModal = () => { document.getElementById('confirm-modal').style.display = 'none'; };
+    window.confirmGoToCart = () => { window.closeConfirmModal(); window.toggleCart(); };
+
+    // --- DADOS ---
+    const products = [
+        { id: 'fit1', category: 'fitness', name: 'Top Elite Compression', priceNumeric: 89.90, variations: [{ color: 'Preto', hex: '#000', images: ['https://github.com/eder201318/fotos/blob/main/IMG-20260206-WA0053.jpg?raw=true', 'https://github.com/eder201318/fotos/blob/main/IMG-20260206-WA0054.jpg?raw=true'], sizes: ['P', 'M'] }, { color: 'Bronze', hex: '#8b7355', images: ['https://github.com/eder201318/fotos/blob/main/IMG-20260206-WA0058.jpg?raw=true'], sizes: ['P', 'M', 'G'] }] },
+        { id: 'fit3', category: 'fitness', name: 'Legging High Power', priceNumeric: 129.90, variations: [{ color: 'Azul', hex: '#1a2a6c', images: ['https://github.com/eder201318/fotos/blob/main/IMG-20260206-WA0060.jpg?raw=true'], sizes: ['M', 'G', 'GG'] }, { color: 'Preto', hex: '#000', images: ['https://github.com/eder201318/fotos/blob/main/IMG-20260206-WA0057.jpg?raw=true'], sizes: ['P', 'M', 'G'] }] },
+        { id: 'sh2', category: 'casual', name: 'Conjunto Intimate Mix Pro', priceNumeric: 149.90, variations: [{ color: 'Branco', hex: '#fff', images: ['https://images.unsplash.com/photo-1594235412407-95d85d30403e?w=1000'], sizes: ['P', 'M', 'G'] }] }
+    ];
+
+    function hideAllViews() { document.getElementById('home-view').style.display = 'none'; document.getElementById('category-view').style.display = 'none'; document.getElementById('product-detail-view').style.display = 'none'; }
+    function updateNavLinks(activeId) { document.querySelectorAll('.nav-link-item').forEach(link => link.classList.remove('active')); const active = document.getElementById('link-' + activeId); if(active) active.classList.add('active'); }
+
+    // --- LÓGICA AUTOMÁTICA HOME ---
+    function startHomeAutoPlay() {
+        if(autoPlayInterval) clearInterval(autoPlayInterval);
+        autoPlayInterval = setInterval(() => {
+            const track = document.getElementById('mainCarousel');
+            if(track) {
+                homeSlideIndex = (homeSlideIndex + 1) % 3; // 3 slides
+                track.style.transform = `translateX(-${homeSlideIndex * 100}%)`;
+            }
+        }, 5000); // 5 segundos
+    }
+
+    function stopHomeAutoPlay() {
+        if(autoPlayInterval) clearInterval(autoPlayInterval);
+        autoPlayInterval = null;
+    }
+
+    // --- LÓGICA DETALHES ---
+    window.moveDetailCarousel = (index) => {
+        const track = document.querySelector('.detail-carousel-track');
+        if(!track) return;
+        currentImgIndex = index;
+        track.style.transform = `translateX(-${index * 100}%)`;
+        document.querySelectorAll('.pagination-dots .dot').forEach((d, i) => d.classList.toggle('active', i === index));
+    };
+
+    function initTouchEvents() {
+        const container = document.querySelector('.detail-main-img-container');
+        if(!container) return;
+
+        let startX = 0;
+        let startY = 0;
+
+        container.addEventListener('touchstart', (e) => {
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+        }, { passive: true });
+
+        container.addEventListener('touchend', (e) => {
+            const endX = e.changedTouches[0].clientX;
+            const endY = e.changedTouches[0].clientY;
+            const diffX = startX - endX;
+            const diffY = startY - endY;
+
+            if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 40) {
+                if (diffX > 0) {
+                    if (currentImgIndex < activeVariation.images.length - 1) window.moveDetailCarousel(currentImgIndex + 1);
+                } else {
+                    if (currentImgIndex > 0) window.moveDetailCarousel(currentImgIndex - 1);
+                }
+            }
+        }, { passive: true });
+    }
+
+    window.setColor = function(colorName, el) {
+        selectedColor = colorName;
+        activeVariation = activeProduct.variations.find(v => v.color === colorName);
+        selectedSize = null;
+        currentImgIndex = 0;
+        el.parentElement.querySelectorAll('.color-circle').forEach(btn => btn.classList.remove('active')); 
+        el.classList.add('active');
+        updateVariationUI();
+    };
+
+    function updateVariationUI() {
+        const track = document.querySelector('.detail-carousel-track');
+        const dots = document.querySelector('.pagination-dots');
+        if(track && activeVariation) {
+            track.innerHTML = activeVariation.images.map(img => `<img src="${img}" onclick="window.zoom('${img}')">`).join('');
+            dots.innerHTML = activeVariation.images.map((_, i) => `<div class="dot ${i===0?'active':''}" onclick="window.moveDetailCarousel(${i})"></div>`).join('');
+            window.moveDetailCarousel(0);
+        }
+        const sizeGrid = document.getElementById('size-container');
+        if(sizeGrid && activeVariation) {
+            sizeGrid.innerHTML = activeVariation.sizes.map(s => `<div class="size-btn" onclick="window.setSize('${s}', this)">${s}</div>`).join('');
+        }
+    }
+
+    function renderDetailView() {
+        activeVariation = activeProduct.variations[0];
+        selectedColor = activeVariation.color;
+        selectedSize = null;
+        document.getElementById('product-detail-view').innerHTML = `
+            <div class="breadcrumb" onclick="window.showCategory('${activeProduct.category}')">← Voltar para ${activeProduct.category}</div>
+            <div class="detail-layout">
+                <div class="detail-left">
+                    <div class="detail-main-img-container">
+                        <div class="detail-carousel-track">${activeVariation.images.map(img => `<img src="${img}" onclick="window.zoom('${img}')">`).join('')}</div>
+                        <div class="pagination-dots">${activeVariation.images.map((_, i) => `<div class="dot ${i===0?'active':''}" onclick="window.moveDetailCarousel(${i})"></div>`).join('')}</div>
+                    </div>
+                </div>
+                <div class="detail-right">
+                    <h2 class="detail-title">${activeProduct.name}</h2>
+                    <div class="detail-price">R$ ${activeProduct.priceNumeric.toFixed(2)}</div>
+                    <span class="option-label">COR:</span>
+                    <div class="color-grid" id="color-container">
+                        ${activeProduct.variations.map(v => `<div class="color-circle ${v.color === selectedColor ? 'active' : ''}" style="background:${v.hex}" onclick="window.setColor('${v.color}', this)"></div>`).join('')}
+                    </div>
+                    <span class="option-label">TAMANHO:</span>
+                    <div class="size-grid" id="size-container">${activeVariation.sizes.map(s => `<div class="size-btn" onclick="window.setSize('${s}', this)">${s}</div>`).join('')}</div>
+                    <button class="btn-add-cart-large" onclick="window.addToCart()">ADICIONAR AO CARRINHO</button>
+                </div>
+            </div>`;
+    }
+
+    function renderCategoryGrid(filter) {
+        document.getElementById('category-grid').innerHTML = products.filter(p => p.category === filter).map(p => `
+            <div class="product-card-vitrine" onclick="window.openDetail('${p.id}')">
+                <div class="vitrine-img-box"><img src="${p.variations[0].images[0]}"></div>
+                <div class="vitrine-info"><div class="vitrine-name">${p.name}</div><div class="vitrine-price">R$ ${p.priceNumeric.toFixed(2)}</div></div>
+            </div>`).join('');
+    }
+
+    // --- LÓGICA DO CARRINHO ---
+    window.addToCart = function() {
+        if (!selectedSize || !selectedColor) { showToast("⚠️ Selecione cor e tamanho!"); return; }
+        const existing = window.cart.find(i => i.productId === activeProduct.id && i.color === selectedColor && i.size === selectedSize);
+        if (existing) existing.quantity++;
+        else window.cart.push({ cartId: Date.now(), productId: activeProduct.id, name: activeProduct.name, price: activeProduct.priceNumeric, size: selectedSize, color: selectedColor, img: activeVariation.images[0], quantity: 1 });
+        
+        window.saveCartState();
+        document.getElementById('confirm-modal').style.display = 'flex';
+    };
+
+    window.saveCartState = function() {
+        localStorage.setItem('joy_store_cart', JSON.stringify(window.cart));
+        if (window.syncCart) window.syncCart(window.cart);
+        window.updateCartUI();
+    };
+
+    window.updateCartUI = function() {
+        const container = document.getElementById('cart-items-container');
+        if(!container) return;
+        const totalItems = window.cart.reduce((acc, i) => acc + i.quantity, 0);
+        document.getElementById('cart-badge').innerText = totalItems;
+        let totalVal = 0;
+        
+        if (window.cart.length === 0) { 
+            container.innerHTML = `<p style="text-align:center; color:#999; margin-top:50px;">O seu carrinho está vazio.</p>`; 
+            document.getElementById('cart-total-value').innerText = "R$ 0,00"; 
+            return; 
+        }
+        
+        container.innerHTML = window.cart.map(item => {
+            totalVal += (item.price * item.quantity);
+            return `
+            <div class="cart-item">
+                <img src="${item.img}">
+                <div style="flex:1">
+                    <div style="font-weight:700; font-size:0.85rem; text-transform:uppercase;">${item.name}</div>
+                    <div style="font-size:0.75rem; color:#888">${item.color} | ${item.size}</div>
+                    <div style="font-weight:900; margin-top:5px;">R$ ${item.price.toFixed(2)}</div>
+                    <div class="qty-controls">
+                        <button class="qty-btn" onclick="window.changeQty(${item.cartId}, -1)">-</button>
+                        <span class="qty-val">${item.quantity}</span>
+                        <button class="qty-btn" onclick="window.changeQty(${item.cartId}, 1)">+</button>
+                    </div>
+                </div>
+                <button onclick="window.removeItem(${item.cartId})" style="color:red; border:none; background:none; cursor:pointer; font-size:1.2rem; padding:10px;">✕</button>
+            </div>`;
+        }).join('');
+        currentTotalPrice = totalVal;
+        document.getElementById('cart-total-value').innerText = `R$ ${totalVal.toFixed(2)}`;
+    };
+
+    window.changeQty = function(id, delta) {
+        const item = window.cart.find(i => i.cartId === id);
+        if (item) {
+            item.quantity += delta;
+            if (item.quantity <= 0) window.cart = window.cart.filter(i => i.cartId !== id);
+            window.saveCartState();
+        }
+    };
+
+    window.removeItem = function(id) { 
+        window.cart = window.cart.filter(i => i.cartId !== id); 
+        window.saveCartState(); 
+    };
+
+    window.checkoutWhatsApp = function() {
+        if (window.cart.length === 0) return;
+        const phone = "91985866932";
+        const siteUrl = "https://joystore-official.com";
+
+        let msg = `🛒 *NOVO PEDIDO - JOY STORE OFFICIAL*\n`;
+        msg += `🔗 Site: ${siteUrl}\n\n`;
+        msg += `--- ITENS DO PEDIDO ---\n\n`;
+
+        window.cart.forEach((item, i) => {
+            msg += `${i+1}. *${item.name}* (Qtd: ${item.quantity})\n`;
+            msg += `📏 Tam: ${item.size} | 🎨 Cor: ${item.color}\n`;
+            msg += `💰 R$ ${item.price.toFixed(2).replace('.', ',')} cada\n`;
+            msg += `📸 Foto: ${item.img}\n\n`;
+        });
+
+        msg += `--------------------------\n`;
+        msg += `*TOTAL DO PEDIDO: R$ ${currentTotalPrice.toFixed(2).replace('.', ',')}*`;
+
+        window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+        
+        window.cart = []; 
+        window.saveCartState();
+        window.closeAllMenus();
+    };
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.innerText = msg; t.classList.add('visible');
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => t.classList.remove('visible'), 4000);
+    }
+
+    function checkCurrentView() {
+        const h = window.location.hash;
+        if (!h || h === '' || h === '#home') window.goToHome(false);
+        else if (h.startsWith('#category-')) window.showCategory(h.replace('#category-', ''), false);
+        else if (h.startsWith('#product-')) window.openDetail(h.replace('#product-', ''), false);
+    }
+
+    window.onhashchange = checkCurrentView;
+    window.onload = () => {
+        checkCurrentView();
+        window.updateCartUI();
+    };
+</script>
+
+<!-- FIREBASE SDK - PERSISTÊNCIA NA NUVEM -->
+<script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import { getFirestore, doc, setDoc, onSnapshot, getDoc } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    const firebaseConfig = JSON.parse(__firebase_config);
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'joy-store-prod';
+
+    const login = async () => {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+            await signInAnonymously(auth);
+        }
+    };
+
+    login();
+
+    onAuthStateChanged(auth, async (user) => {
+        if (user) {
+            const cartRef = doc(db, 'artifacts', appId, 'users', user.uid, 'data', 'cart');
+            
+            try {
+                const snap = await getDoc(cartRef);
+                if (snap.exists()) {
+                    const cloudItems = snap.data().items || [];
+                    if (cloudItems.length > 0) {
+                        window.cart = cloudItems;
+                        localStorage.setItem('joy_store_cart', JSON.stringify(window.cart));
+                        if (typeof window.updateCartUI === 'function') window.updateCartUI();
+                    }
+                }
+            } catch (e) { console.error("Erro inicial:", e); }
+
+            onSnapshot(cartRef, (snap) => {
+                if (snap.exists()) {
+                    const remoteItems = snap.data().items || [];
+                    if (JSON.stringify(remoteItems) !== JSON.stringify(window.cart)) {
+                        window.cart = remoteItems;
+                        localStorage.setItem('joy_store_cart', JSON.stringify(window.cart));
+                        if (typeof window.updateCartUI === 'function') window.updateCartUI();
+                    }
+                }
+            });
+
+            window.syncCart = async (items) => {
+                try {
+                    await setDoc(cartRef, { items: items, updatedAt: Date.now() });
+                } catch (e) { console.error("Erro sync:", e); }
+            };
+
+            if (window.cart.length > 0) {
+                window.syncCart(window.cart);
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
